@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antwoord oefening 1: het formulier gerepareerd</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1c2b33; background: #fff; }
+  header { background: #123a4f; color: #fff; display: flex; align-items: center; gap: 24px; padding: 16px 24px; flex-wrap: wrap; }
+  header .logo { color: #fff; font-weight: 700; text-decoration: none; }
+  header form { display: flex; gap: 8px; align-items: center; }
+  header input { padding: 6px 8px; border: 0; border-radius: 4px; min-width: 220px; }
+  header button { padding: 6px 12px; border: 0; border-radius: 4px; font: inherit; cursor: pointer; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px; }
+  .blok { border: 1px solid #c5d3da; border-radius: 6px; padding: 16px 20px; margin: 0 0 24px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+  legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+  .veld { margin: 0 0 16px; }
+  .veld > label { display: block; font-weight: 600; margin-bottom: 4px; }
+  .veld input[type="text"], .veld input[type="email"], .veld input[type="password"] {
+    width: 100%; max-width: 420px; padding: 8px; border: 1px solid #7b8d96; border-radius: 4px; font: inherit; }
+  .hint { color: #4a5b65; font-size: 15px; margin: 0 0 4px; }
+  .fouttekst { color: #b3261e; font-weight: 600; margin: 0 0 4px; }
+  [aria-invalid="true"] { border: 2px solid #b3261e !important; }
+  .keuze { display: block; margin: 4px 0; }
+  button.knop { background: #0b6e4f; color: #fff; padding: 10px 20px; border: 0; border-radius: 4px; cursor: pointer; font: inherit; font-weight: 600; }
+  :focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+  #foutoverzicht { border: 3px solid #b3261e; padding: 12px 20px; margin: 0 0 24px; border-radius: 6px; }
+  #foutoverzicht h2 { margin-top: 0; }
+  #bedankt:not(:empty) { background: #e6f4ea; border: 1px solid #0b6e4f; padding: 12px 16px; border-radius: 6px; }
+  .uitleg { background: #f4f7f9; border-left: 4px solid #123a4f; padding: 8px 20px; margin-top: 40px; }
+  .klein { color: #4a5b65; font-size: 14px; }
+  .terug-balk { margin: 0; padding: 8px 16px; background: #eef2f4; }
+  .terug-balk a { color: #0b4f8a; }
+</style>
+</head>
+<body>
+<p class="terug-balk"><a href="https://meanit.nl/trainingen/kadaster/">Terug naar het overzicht</a></p>
+<header>
+  <a class="logo" href="#">Perceelverkenner</a>
+  <form role="search" onsubmit="return false">
+    <label for="zoek" class="visually-hidden">Zoek op adres of perceel</label>
+    <input id="zoek" type="search" placeholder="Bijvoorbeeld Laan 1, Apeldoorn">
+    <button type="submit">Zoeken</button>
+  </form>
+</header>
+
+<main>
+  <h1>Eigendomsinformatie bestellen</h1>
+  <p>Fictieve oefenpagina, gerepareerde versie. Onderaan staat wat er is veranderd.</p>
+
+  <form class="blok" onsubmit="return false">
+    <h2>Al klant? Log in</h2>
+    <div class="veld">
+      <label for="klantnummer">Klantnummer</label>
+      <input id="klantnummer" type="text" autocomplete="username">
+    </div>
+    <div class="veld">
+      <label for="wachtwoord">Wachtwoord</label>
+      <input id="wachtwoord" type="password" autocomplete="current-password">
+    </div>
+    <button type="submit" class="knop">Inloggen</button>
+  </form>
+
+  <div id="foutoverzicht" tabindex="-1" hidden>
+    <h2>Er ging iets mis</h2>
+    <ul id="foutlijst"></ul>
+  </div>
+
+  <form id="bestelformulier" class="blok" novalidate>
+    <h2>Uw gegevens</h2>
+    <p>Alle velden zijn verplicht, tenzij er “(niet verplicht)” bij staat.</p>
+
+    <div class="veld">
+      <label for="naam">Naam</label>
+      <p class="fouttekst" id="naam-fout" hidden></p>
+      <input id="naam" type="text" autocomplete="name" required>
+    </div>
+
+    <div class="veld">
+      <label for="email">E-mailadres</label>
+      <p class="hint" id="email-hint">We sturen de bevestiging naar dit adres.</p>
+      <p class="fouttekst" id="email-fout" hidden></p>
+      <input id="email" type="email" autocomplete="email" required aria-describedby="email-hint">
+    </div>
+
+    <h2>Het perceel</h2>
+
+    <div class="veld">
+      <label for="postcode">Postcode</label>
+      <p class="hint" id="postcode-hint">Bijvoorbeeld 7311 KZ</p>
+      <p class="fouttekst" id="postcode-fout" hidden></p>
+      <input id="postcode" type="text" required aria-describedby="postcode-hint">
+    </div>
+
+    <div class="veld">
+      <label for="huisnummer">Huisnummer</label>
+      <p class="fouttekst" id="huisnummer-fout" hidden></p>
+      <input id="huisnummer" type="text" required>
+    </div>
+
+    <div class="veld">
+      <label for="peildatum">Peildatum (niet verplicht)</label>
+      <p class="hint" id="peildatum-hint">Als dd-mm-jjjj, bijvoorbeeld 08-12-2026. Leeg is vandaag.</p>
+      <input id="peildatum" type="text" aria-describedby="peildatum-hint">
+    </div>
+
+    <fieldset>
+      <legend>Hoe wilt u het document ontvangen?</legend>
+      <label class="keuze"><input type="radio" name="ontvangst" checked> Per e-mail (pdf)</label>
+      <label class="keuze"><input type="radio" name="ontvangst"> Per post</label>
+    </fieldset>
+
+    <div class="veld">
+      <p class="fouttekst" id="akkoord-fout" hidden></p>
+      <label class="keuze"><input type="checkbox" id="akkoord" required> Ik ga akkoord met de kosten van € 3,70</label>
+    </div>
+
+    <button type="submit" class="knop">Bestellen</button>
+  </form>
+
+  <div id="bedankt" tabindex="-1"></div>
+
+  <section class="uitleg" aria-labelledby="uitleg-kop">
+    <h2 id="uitleg-kop">Wat is er veranderd?</h2>
+    <ol>
+      <li>Zoekveld: in de accessibility tree kwam de naam uit de placeholder. Dat lijkt goed, maar er was geen zichtbaar label en de tekst verdwijnt bij typen. Nu een verborgen label en een echte zoekknop met zichtbare tekst; de placeholder is alleen een voorbeeld (3.3.2, 4.1.2).</li>
+      <li>Postcode: geen naam in de accessibility tree, want het label wees naar een id die niet bestond. Nu for="postcode" (1.3.1, 4.1.2).</li>
+      <li>Aankruisvakje: geen naam, want de tekst stond in een losse span. Nu staat de tekst in het label, dus de naam klopt en het klikvlak is groter.</li>
+      <li>Keuzerondjes: fieldset en legend. In de boom zitten ze nu in een group met de vraag als naam (1.3.1).</li>
+      <li>Verplicht: uitleg boven het formulier, required in de code, en het ene optionele veld gemarkeerd (3.3.2).</li>
+      <li>Peildatum: het formaat staat als hint onder het label, gekoppeld met aria-describedby, en verdwijnt niet bij typen.</li>
+      <li>Autocomplete bij naam en e-mailadres (1.3.5), en bij klantnummer en wachtwoord voor wachtwoordmanagers.</li>
+      <li>Wachtwoord: plakken mag weer (3.3.8).</li>
+      <li>Verzendknop: de div had de rol generic. Nu een echte button, met de rol button, en meteen ook te bedienen met het toetsenbord (4.1.2, 2.1.1).</li>
+      <li>Fouten: tekst bij het veld met “Fout:”, eerst wat er mis is en dan hoe je het oplost (verplicht veld leeg of verkeerd formaat), aria-invalid, gekoppeld met aria-describedby, en een overzicht bovenaan dat de focus krijgt (3.3.1, 3.3.3).</li>
+      <li>Bevestiging: het formulier verdwijnt, dus de focus gaat naar de melding, die blijft staan (2.4.3). Omdat de melding de focus krijgt, is een live region hier niet nodig.</li>
+    </ol>
+  </section>
+
+  <p class="klein">Alle gegevens zijn fictief. Er wordt niets verstuurd.</p>
+</main>
+
+<script>
+  var form = document.getElementById('bestelformulier');
+  var regels = [
+    { id: 'naam', leeg: 'Naam is verplicht. Vul uw naam in.', test: function (v) { return true; } },
+    { id: 'email', leeg: 'E-mailadres is verplicht. Vul uw e-mailadres in.', fout: 'E-mailadres klopt niet. Vul een e-mailadres in als naam@voorbeeld.nl.', test: function (v) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v); } },
+    { id: 'postcode', leeg: 'Postcode is verplicht. Vul de postcode van het perceel in.', fout: 'Postcode klopt niet. Vul een postcode in als 7311 KZ.', test: function (v) { return /^[1-9][0-9]{3}\s?[a-zA-Z]{2}$/.test(v); } },
+    { id: 'huisnummer', leeg: 'Huisnummer is verplicht. Vul het huisnummer in.', fout: 'Huisnummer klopt niet. Begin met een getal, bijvoorbeeld 12 of 12a.', test: function (v) { return /^[0-9]+/.test(v); } }
+  ];
+
+  function zetFout(veld, foutEl, melding, hintId) {
+    var beschrijving = [];
+    if (melding) {
+      foutEl.textContent = 'Fout: ' + melding;
+      foutEl.hidden = false;
+      veld.setAttribute('aria-invalid', 'true');
+      beschrijving.push(foutEl.id);
+    } else {
+      foutEl.hidden = true;
+      veld.removeAttribute('aria-invalid');
+    }
+    if (hintId) beschrijving.push(hintId);
+    if (beschrijving.length) veld.setAttribute('aria-describedby', beschrijving.join(' '));
+    else veld.removeAttribute('aria-describedby');
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var fouten = [];
+    regels.forEach(function (r) {
+      var veld = document.getElementById(r.id);
+      var hint = document.getElementById(r.id + '-hint');
+      var waarde = veld.value.trim();
+      var melding = waarde === '' ? r.leeg : (r.test(waarde) ? null : r.fout);
+      zetFout(veld, document.getElementById(r.id + '-fout'), melding, hint ? hint.id : null);
+      if (melding) fouten.push({ id: r.id, melding: melding });
+    });
+    var akkoord = document.getElementById('akkoord');
+    var akkoordMelding = 'U bent nog niet akkoord met de kosten. Vink het vakje aan om te bestellen.';
+    zetFout(akkoord, document.getElementById('akkoord-fout'), akkoord.checked ? null : akkoordMelding, null);
+    if (!akkoord.checked) fouten.push({ id: 'akkoord', melding: akkoordMelding });
+
+    var overzicht = document.getElementById('foutoverzicht');
+    var lijst = document.getElementById('foutlijst');
+    lijst.innerHTML = '';
+    if (fouten.length) {
+      fouten.forEach(function (f) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + f.id;
+        a.textContent = f.melding;
+        a.addEventListener('click', function (ev) { ev.preventDefault(); document.getElementById(f.id).focus(); });
+        li.appendChild(a);
+        lijst.appendChild(li);
+      });
+      overzicht.hidden = false;
+      document.title = 'Fout: ' + fouten.length + (fouten.length === 1 ? ' fout' : ' fouten') + ' – Eigendomsinformatie bestellen';
+      overzicht.focus();
+    } else {
+      overzicht.hidden = true;
+      document.title = 'Antwoord oefening 1: het formulier gerepareerd';
+      form.hidden = true;
+      var bedankt = document.getElementById('bedankt');
+      bedankt.textContent = 'Uw bestelling is ontvangen. U krijgt een bevestiging per e-mail.';
+      bedankt.focus();
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oefening 2: maak het hoorbaar</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1c2b33; background: #fff; }
+  header { background: #123a4f; color: #fff; padding: 16px 24px; }
+  header .logo { color: #fff; font-weight: 700; text-decoration: none; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px; }
+  .opdrachten { background: #f4f7f9; border-left: 4px solid #123a4f; padding: 8px 20px; margin: 0 0 32px; }
+  .opdrachten li { margin-bottom: 12px; }
+  .opdrachten li p { margin: 0 0 4px; }
+  details summary { cursor: pointer; color: #0b4f8a; }
+  .knop { display: inline-block; background: #0b6e4f; color: #fff; padding: 8px 16px; border: 0; border-radius: 4px; cursor: pointer; font: inherit; }
+  .knop.licht { background: #eef2f4; color: #123a4f; border: 1px solid #7b8d96; }
+  #filters { display: none; border: 1px solid #c5d3da; border-radius: 6px; padding: 12px 16px; margin: 12px 0; }
+  #filters.open { display: block; }
+  #filters label { display: block; margin: 4px 0; }
+  .teller { font-weight: 600; margin: 16px 0 8px; }
+  ul.resultaten { list-style: none; padding: 0; margin: 0; }
+  ul.resultaten li { border: 1px solid #c5d3da; border-radius: 6px; padding: 12px 16px; margin: 0 0 12px; display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; }
+  ul.resultaten h3 { margin: 0; font-size: 18px; }
+  ul.resultaten p { margin: 0; color: #4a5b65; }
+  .acties { display: flex; gap: 8px; }
+  .overlay { display: none; position: fixed; inset: 0; background: #0009; z-index: 20; align-items: center; justify-content: center; }
+  .overlay.open { display: flex; }
+  .venster { background: #fff; padding: 24px; width: min(440px, 90vw); border-radius: 6px; }
+  .venster .rij { display: flex; gap: 8px; margin-top: 16px; }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: #123a4f; color: #fff; padding: 12px 20px; border-radius: 6px; display: none; }
+  .toast.zichtbaar { display: block; }
+  .klein { color: #4a5b65; font-size: 14px; }
+  .terug-balk { margin: 0; padding: 8px 16px; background: #eef2f4; }
+  .terug-balk a { color: #0b4f8a; }
+</style>
+</head>
+<body>
+<p class="terug-balk"><a href="https://meanit.nl/trainingen/kadaster/">Terug naar het overzicht</a></p>
+<header><a class="logo" href="#">Perceelverkenner</a></header>
+
+<main>
+  <h1>Mijn bewaarde percelen</h1>
+  <p>Fictieve oefenpagina. Filter je bewaarde percelen, bewaar een notitie of verwijder een perceel uit je lijst.</p>
+
+  <section class="opdrachten" aria-labelledby="opdrachten-kop">
+    <h2 id="opdrachten-kop">Opdrachten</h2>
+    <p>Je werkt weer met DevTools (F12) en de accessibility tree. Nieuw is dat de pagina verandert terwijl je kijkt. Twee handige hulpmiddelen:</p>
+    <ul>
+      <li>Kijk in de accessibility tree vóór en na een klik: verandert de toestand mee?</li>
+      <li>Waar is de focus? Klik in de Console op het oog-icoon (Create live expression) en typ <code>document.activeElement</code>. Dan zie je steeds welk element de focus heeft.</li>
+    </ul>
+    <ol>
+      <li>
+        <p><strong>Samen: de filterknop.</strong> Welke rol en naam heeft Filters in de boom? Klik erop: zie je ergens dat de filters nu open zijn?</p>
+        <details><summary>Hint stap 1</summary><p>Een echte button, met aria-expanded dat je bij elke klik bijwerkt, en het attribuut hidden op het paneel. Of details en summary.</p></details>
+      </li>
+      <li>
+        <p><strong>Tweetallen: het aantal resultaten.</strong> Zet een filter aan. Het aantal verandert op het scherm, maar de focus blijft op het filter. Hoe weet een schermlezer dat er iets veranderd is? Zoek de teller op in de boom.</p>
+        <details><summary>Hint stap 2</summary><p>role="status" maakt er een live region van. Die moet al in de pagina staan voordat de tekst verandert. In de accessibility tree zie je dan de rol status.</p></details>
+      </li>
+      <li>
+        <p><strong>Tweetallen: bewaren.</strong> Druk bij een perceel op Bewaren. Kun je de melding inspecteren voordat hij weg is? Welke rol heeft de knop Bewaren, en weet je uit de naam bij welk perceel hij hoort?</p>
+        <details><summary>Hint stap 3</summary><p>Ook dit is een statusbericht (4.1.3). Laat de melding staan tot de volgende actie. Geef de knoppen een naam met het perceel erin, bijvoorbeeld met verborgen tekst.</p></details>
+      </li>
+      <li>
+        <p><strong>Samen: verwijderen.</strong> Druk bij een perceel op Verwijderen. Heeft het venster in de boom de rol dialog en een naam? Waar is de focus als het opengaat, en waar nadat het perceel weg is?</p>
+        <details><summary>Hint stap 4</summary><p>Het dialog-element met showModal(). Na verwijderen: zet de focus op het volgende perceel, of op de kop van de lijst als er geen volgende is.</p></details>
+      </li>
+    </ol>
+  </section>
+
+  <h2>Bewaarde percelen</h2>
+  <div class="knop licht" onclick="toggleFilters()">Filters</div>
+  <div id="filters">
+    <label><input type="checkbox" value="Apeldoorn" onchange="filter()"> Alleen Apeldoorn</label>
+    <label><input type="checkbox" value="bebouwd" onchange="filter()"> Alleen bebouwd</label>
+  </div>
+
+  <p class="teller" id="teller"></p>
+  <ul class="resultaten" id="lijst"></ul>
+
+  <p class="klein">Alle gegevens zijn fictief.</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="venster">
+    <h2>Perceel verwijderen?</h2>
+    <p id="venster-tekst"></p>
+    <div class="rij">
+      <div class="knop" onclick="bevestigVerwijderen()">Verwijderen</div>
+      <div class="knop licht" onclick="sluitVenster()">Annuleren</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  var percelen = [
+    { id: 1, naam: 'Apeldoorn K 4821', plaats: 'Apeldoorn', soort: 'bebouwd' },
+    { id: 2, naam: 'Apeldoorn K 4822', plaats: 'Apeldoorn', soort: 'onbebouwd' },
+    { id: 3, naam: 'Ede C 1190', plaats: 'Ede', soort: 'bebouwd' },
+    { id: 4, naam: 'Zutphen A 377', plaats: 'Zutphen', soort: 'onbebouwd' },
+    { id: 5, naam: 'Apeldoorn M 90', plaats: 'Apeldoorn', soort: 'bebouwd' },
+    { id: 6, naam: 'Deventer F 2214', plaats: 'Deventer', soort: 'bebouwd' }
+  ];
+  var teVerwijderen = null;
+
+  function toon() {
+    var alleenApeldoorn = document.querySelector('#filters input[value="Apeldoorn"]').checked;
+    var alleenBebouwd = document.querySelector('#filters input[value="bebouwd"]').checked;
+    var zichtbaar = percelen.filter(function (p) {
+      return (!alleenApeldoorn || p.plaats === 'Apeldoorn') && (!alleenBebouwd || p.soort === 'bebouwd');
+    });
+    var lijst = document.getElementById('lijst');
+    lijst.innerHTML = '';
+    zichtbaar.forEach(function (p) {
+      var li = document.createElement('li');
+      li.innerHTML = '<div><h3>' + p.naam + '</h3><p>' + p.plaats + ', ' + p.soort + '</p></div>' +
+        '<div class="acties"><div class="knop licht" onclick="bewaar(' + p.id + ')">Bewaren</div>' +
+        '<div class="knop licht" onclick="vraagVerwijderen(' + p.id + ')">Verwijderen</div></div>';
+      lijst.appendChild(li);
+    });
+    document.getElementById('teller').textContent = zichtbaar.length + (zichtbaar.length === 1 ? ' perceel' : ' percelen');
+  }
+
+  function toggleFilters() { document.getElementById('filters').classList.toggle('open'); }
+  function filter() { toon(); }
+
+  function bewaar(id) {
+    var p = percelen.find(function (x) { return x.id === id; });
+    var toast = document.getElementById('toast');
+    toast.textContent = 'Notitie bij ' + p.naam + ' bewaard';
+    toast.classList.add('zichtbaar');
+    setTimeout(function () { toast.classList.remove('zichtbaar'); }, 2000);
+  }
+
+  function vraagVerwijderen(id) {
+    teVerwijderen = id;
+    var p = percelen.find(function (x) { return x.id === id; });
+    document.getElementById('venster-tekst').textContent = p.naam + ' wordt uit je lijst verwijderd.';
+    document.getElementById('overlay').classList.add('open');
+  }
+  function sluitVenster() { document.getElementById('overlay').classList.remove('open'); teVerwijderen = null; }
+  function bevestigVerwijderen() {
+    percelen = percelen.filter(function (x) { return x.id !== teVerwijderen; });
+    sluitVenster();
+    toon();
+  }
+
+  toon();
+</script>
+</body>
+</html>

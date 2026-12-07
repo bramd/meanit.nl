@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antwoord oefening 2: hoorbaar gemaakt</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1c2b33; background: #fff; }
+  header { background: #123a4f; color: #fff; padding: 16px 24px; }
+  header .logo { color: #fff; font-weight: 700; text-decoration: none; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px; }
+  :focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+  .knop { background: #0b6e4f; color: #fff; padding: 8px 16px; border: 0; border-radius: 4px; cursor: pointer; font: inherit; }
+  .knop.licht { background: #eef2f4; color: #123a4f; border: 1px solid #7b8d96; }
+  #filters { border: 1px solid #c5d3da; border-radius: 6px; padding: 12px 16px; margin: 12px 0; }
+  #filters[hidden] { display: none; }
+  #filters label { display: block; margin: 4px 0; }
+  .teller { font-weight: 600; margin: 16px 0 8px; }
+  ul.resultaten { list-style: none; padding: 0; margin: 0; }
+  ul.resultaten li { border: 1px solid #c5d3da; border-radius: 6px; padding: 12px 16px; margin: 0 0 12px; display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; }
+  ul.resultaten h3 { margin: 0; font-size: 18px; }
+  ul.resultaten p { margin: 0; color: #4a5b65; }
+  .acties { display: flex; gap: 8px; }
+  dialog { border: 0; border-radius: 6px; padding: 24px; width: min(440px, 90vw); }
+  dialog::backdrop { background: #0009; }
+  dialog .rij { display: flex; gap: 8px; margin-top: 16px; }
+  .melding:not(:empty) { position: fixed; bottom: 24px; right: 24px; background: #123a4f; color: #fff; padding: 12px 20px; border-radius: 6px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .uitleg { background: #f4f7f9; border-left: 4px solid #123a4f; padding: 8px 20px; margin-top: 40px; }
+  .klein { color: #4a5b65; font-size: 14px; }
+  .terug-balk { margin: 0; padding: 8px 16px; background: #eef2f4; }
+  .terug-balk a { color: #0b4f8a; }
+</style>
+</head>
+<body>
+<p class="terug-balk"><a href="https://meanit.nl/trainingen/kadaster/">Terug naar het overzicht</a></p>
+<header><a class="logo" href="#">Perceelverkenner</a></header>
+
+<main>
+  <h1>Mijn bewaarde percelen</h1>
+  <p>Fictieve oefenpagina, gerepareerde versie. Onderaan staat wat er is veranderd.</p>
+
+  <h2 id="lijst-kop" tabindex="-1">Bewaarde percelen</h2>
+  <button type="button" class="knop licht" id="filterknop" aria-expanded="false" aria-controls="filters">Filters</button>
+  <div id="filters" hidden>
+    <label><input type="checkbox" value="Apeldoorn"> Alleen Apeldoorn</label>
+    <label><input type="checkbox" value="bebouwd"> Alleen bebouwd</label>
+  </div>
+
+  <p class="teller" id="teller" role="status"></p>
+  <ul class="resultaten" id="lijst" aria-labelledby="lijst-kop"></ul>
+
+  <section class="uitleg" aria-labelledby="uitleg-kop">
+    <h2 id="uitleg-kop">Wat is er veranderd?</h2>
+    <ol>
+      <li>Filterknop: een echte button met aria-expanded; het paneel gaat open en dicht met hidden (2.1.1, 4.1.2).</li>
+      <li>Aantal resultaten: role="status" op de teller, die vanaf het laden in de pagina staat. Een verandering wordt voorgelezen zonder dat de focus verspringt (4.1.3).</li>
+      <li>Bewaren en Verwijderen: echte buttons, met verborgen tekst in de naam, zodat je in een lijst met knoppen hoort bij welk perceel ze horen (2.4.6, 2.5.3: de zichtbare tekst staat vooraan).</li>
+      <li>Melding na bewaren: in een live region die al in de pagina staat, en hij blijft staan tot de volgende actie in plaats van na twee seconden te verdwijnen (4.1.3, 2.2.1).</li>
+      <li>Verwijderen: een dialog met showModal(). De focus gaat erin, op Annuleren als veilige keuze (autofocus), Escape sluit, de achtergrond is niet bereikbaar en de naam komt uit de kop (2.4.3, 4.1.2).</li>
+      <li>Na verwijderen: de focus gaat naar de Verwijderen-knop van het volgende perceel, of naar de kop van de lijst als er geen volgende is. Bij Annuleren gaat de focus terug naar de knop die het venster opende (2.4.3).</li>
+    </ol>
+  </section>
+
+  <p class="klein">Alle gegevens zijn fictief.</p>
+</main>
+
+<dialog id="venster" aria-labelledby="venster-kop">
+  <h2 id="venster-kop">Perceel verwijderen?</h2>
+  <p id="venster-tekst"></p>
+  <div class="rij">
+    <button type="button" class="knop" id="bevestig">Verwijderen</button>
+    <button type="button" class="knop licht" id="annuleer" autofocus>Annuleren</button>
+  </div>
+</dialog>
+
+<div class="melding" id="melding" role="status"></div>
+
+<script>
+  var percelen = [
+    { id: 1, naam: 'Apeldoorn K 4821', plaats: 'Apeldoorn', soort: 'bebouwd' },
+    { id: 2, naam: 'Apeldoorn K 4822', plaats: 'Apeldoorn', soort: 'onbebouwd' },
+    { id: 3, naam: 'Ede C 1190', plaats: 'Ede', soort: 'bebouwd' },
+    { id: 4, naam: 'Zutphen A 377', plaats: 'Zutphen', soort: 'onbebouwd' },
+    { id: 5, naam: 'Apeldoorn M 90', plaats: 'Apeldoorn', soort: 'bebouwd' },
+    { id: 6, naam: 'Deventer F 2214', plaats: 'Deventer', soort: 'bebouwd' }
+  ];
+  var teVerwijderen = null;
+  var venster = document.getElementById('venster');
+  var melding = document.getElementById('melding');
+
+  function zichtbarePercelen() {
+    var alleenApeldoorn = document.querySelector('#filters input[value="Apeldoorn"]').checked;
+    var alleenBebouwd = document.querySelector('#filters input[value="bebouwd"]').checked;
+    return percelen.filter(function (p) {
+      return (!alleenApeldoorn || p.plaats === 'Apeldoorn') && (!alleenBebouwd || p.soort === 'bebouwd');
+    });
+  }
+
+  function toon() {
+    var zichtbaar = zichtbarePercelen();
+    var lijst = document.getElementById('lijst');
+    lijst.innerHTML = '';
+    zichtbaar.forEach(function (p) {
+      var li = document.createElement('li');
+      li.innerHTML = '<div><h3>' + p.naam + '</h3><p>' + p.plaats + ', ' + p.soort + '</p></div>' +
+        '<div class="acties">' +
+        '<button type="button" class="knop licht" data-actie="bewaar" data-id="' + p.id + '">Bewaren<span class="visually-hidden"> ' + p.naam + '</span></button>' +
+        '<button type="button" class="knop licht" data-actie="verwijder" data-id="' + p.id + '">Verwijderen<span class="visually-hidden"> ' + p.naam + '</span></button>' +
+        '</div>';
+      lijst.appendChild(li);
+    });
+    document.getElementById('teller').textContent = zichtbaar.length + (zichtbaar.length === 1 ? ' perceel' : ' percelen');
+  }
+
+  document.getElementById('filterknop').addEventListener('click', function () {
+    var open = this.getAttribute('aria-expanded') === 'true';
+    this.setAttribute('aria-expanded', String(!open));
+    document.getElementById('filters').hidden = open;
+  });
+  document.querySelectorAll('#filters input').forEach(function (cb) {
+    cb.addEventListener('change', function () { melding.textContent = ''; toon(); });
+  });
+
+  document.getElementById('lijst').addEventListener('click', function (e) {
+    var knop = e.target.closest('button');
+    if (!knop) return;
+    var id = Number(knop.dataset.id);
+    var p = percelen.find(function (x) { return x.id === id; });
+    if (knop.dataset.actie === 'bewaar') {
+      melding.textContent = 'Notitie bij ' + p.naam + ' bewaard';
+    } else {
+      teVerwijderen = id;
+      document.getElementById('venster-tekst').textContent = p.naam + ' wordt uit je lijst verwijderd.';
+      venster.showModal();
+    }
+  });
+
+  document.getElementById('annuleer').addEventListener('click', function () { venster.close(); });
+
+  document.getElementById('bevestig').addEventListener('click', function () {
+    var zichtbaar = zichtbarePercelen();
+    var index = zichtbaar.findIndex(function (x) { return x.id === teVerwijderen; });
+    var volgende = zichtbaar[index + 1] || zichtbaar[index - 1];
+    percelen = percelen.filter(function (x) { return x.id !== teVerwijderen; });
+    venster.close();
+    melding.textContent = '';
+    toon();
+    var doel = volgende && document.querySelector('button[data-actie="verwijder"][data-id="' + volgende.id + '"]');
+    (doel || document.getElementById('lijst-kop')).focus();
+  });
+
+  venster.addEventListener('close', function () { teVerwijderen = null; });
+
+  toon();
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oefening 1: repareer het formulier</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1c2b33; background: #fff; }
+  header { background: #123a4f; color: #fff; display: flex; align-items: center; gap: 24px; padding: 16px 24px; flex-wrap: wrap; }
+  header .logo { color: #fff; font-weight: 700; text-decoration: none; }
+  header input { padding: 6px 8px; border: 0; border-radius: 4px; min-width: 220px; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px; }
+  fieldset.blok, .blok { border: 1px solid #c5d3da; border-radius: 6px; padding: 16px 20px; margin: 0 0 24px; }
+  .veld { margin: 0 0 16px; }
+  .veld label, .veld .vraag { display: block; font-weight: 600; margin-bottom: 4px; }
+  .veld input[type="text"], .veld input[type="email"], .veld input[type="password"], .veld input:not([type]), .veld select {
+    width: 100%; max-width: 420px; padding: 8px; border: 1px solid #7b8d96; border-radius: 4px; font: inherit; }
+  .ster { color: #d4351c; }
+  .fout-rand { border: 2px solid #d4351c !important; }
+  .fouttekst { color: #d4351c; font-size: 14px; margin: 4px 0 0; }
+  .keuzes span { display: block; margin: 4px 0; }
+  .knop { display: inline-block; background: #0b6e4f; color: #fff; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: 600; }
+  .klein { color: #4a5b65; font-size: 14px; }
+  .terug-balk { margin: 0; padding: 8px 16px; background: #eef2f4; }
+  .terug-balk a { color: #0b4f8a; }
+  .opdrachten { background: #f4f7f9; border-left: 4px solid #123a4f; padding: 8px 20px; margin: 0 0 32px; }
+  .opdrachten li { margin-bottom: 12px; }
+  .opdrachten li p { margin: 0 0 4px; }
+  details summary { cursor: pointer; color: #0b4f8a; }
+  #bedankt { display: none; background: #e6f4ea; border: 1px solid #0b6e4f; padding: 12px 16px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<p class="terug-balk"><a href="https://meanit.nl/trainingen/kadaster/">Terug naar het overzicht</a></p>
+<header>
+  <a class="logo" href="#">Perceelverkenner</a>
+  <input type="search" placeholder="Zoek op adres of perceel">
+</header>
+
+<main>
+  <h1>Eigendomsinformatie bestellen</h1>
+  <p>Fictieve oefenpagina. Vul het formulier in om eigendomsinformatie over een perceel te bestellen.</p>
+
+  <section class="opdrachten" aria-labelledby="opdrachten-kop">
+    <h2 id="opdrachten-kop">Opdrachten</h2>
+    <p>Je onderzoekt het formulier zoals een schermlezer het krijgt: via de accessibility tree. Open DevTools met F12.</p>
+    <ul>
+      <li>Chrome of Edge: tabblad Elements, kies een element, en open rechts het tabblad Accessibility. Bovenin kun je de hele boom aanzetten met “Enable full-page accessibility tree”.</li>
+      <li>Firefox: tabblad Toegankelijkheid.</li>
+    </ul>
+    <p>Kijk per veld naar <strong>Name</strong> (en waar die vandaan komt), <strong>Role</strong>, <strong>Description</strong> en de toestanden zoals <strong>required</strong> en <strong>invalid</strong>. Repareer met Edit as HTML en kijk opnieuw.</p>
+    <ol>
+      <li>
+        <p><strong>Samen: labels.</strong> Welke naam krijgt elk veld, en waar komt die vandaan? Staat diezelfde tekst ook zichtbaar bij het veld?</p>
+        <details><summary>Hint stap 1</summary><p>Kijk bij Computed properties naar de bron van de naam: een label, een placeholder of niets. Een naam uit een placeholder is geen zichtbaar label. Bekijk het zoekveld bovenin, Postcode en het aankruisvakje.</p></details>
+      </li>
+      <li>
+        <p><strong>Tweetallen: groepen en verplichte velden.</strong> Zoek de keuzerondjes op in de boom. Zit de vraag erboven in een groep met een naam? Welke velden staan als required in de boom? En ziet iemand op het scherm wat het sterretje betekent?</p>
+        <details><summary>Hint stap 2</summary><p>Een groep heeft de rol group met de legend als naam. Denk aan fieldset en legend, het attribuut required en een uitleg bij het sterretje.</p></details>
+      </li>
+      <li>
+        <p><strong>Tweetallen: invullen en fouten.</strong> Welke rol heeft Bestellen? Verstuur het formulier leeg en met een fout e-mailadres. Is het foute veld invalid in de boom, en staat de foutmelding bij Description? Kijk ook of de browser aanbiedt je naam en e-mailadres in te vullen.</p>
+        <details><summary>Hint stap 3</summary><p>Een div met een klik-handler heeft de rol generic. Kijk naar button, aria-invalid, aria-describedby, autocomplete, de hint bij de peildatum en de melding na versturen.</p></details>
+      </li>
+      <li>
+        <p><strong>Extra: inloggen.</strong> Probeer een wachtwoord te plakken. Kan een wachtwoordmanager dit invullen?</p>
+        <details><summary>Hint stap 4</summary><p>Succescriterium 3.3.8, en de autocomplete-waarden username en current-password.</p></details>
+      </li>
+    </ol>
+  </section>
+
+  <div class="blok">
+    <h2>Al klant? Log in</h2>
+    <div class="veld">
+      <label for="klantnummer">Klantnummer</label>
+      <input id="klantnummer" type="text" autocomplete="off">
+    </div>
+    <div class="veld">
+      <label for="wachtwoord">Wachtwoord</label>
+      <input id="wachtwoord" type="password" autocomplete="off" onpaste="return false">
+    </div>
+  </div>
+
+  <form id="bestelformulier" class="blok" onsubmit="return false">
+    <h2>Uw gegevens</h2>
+
+    <div class="veld">
+      <label for="naam">Naam <span class="ster">*</span></label>
+      <input id="naam" type="text">
+    </div>
+
+    <div class="veld">
+      <label for="email">E-mailadres <span class="ster">*</span></label>
+      <input id="email" type="text">
+      <p class="fouttekst" id="email-fout" hidden>Dit e-mailadres is ongeldig</p>
+    </div>
+
+    <h2>Het perceel</h2>
+
+    <div class="veld">
+      <label for="pc">Postcode <span class="ster">*</span></label>
+      <input id="postcode" type="text">
+    </div>
+
+    <div class="veld">
+      <label for="huisnummer">Huisnummer <span class="ster">*</span></label>
+      <input id="huisnummer" type="text">
+    </div>
+
+    <div class="veld">
+      <label for="peildatum">Peildatum</label>
+      <input id="peildatum" type="text" placeholder="dd-mm-jjjj">
+    </div>
+
+    <div class="veld">
+      <span class="vraag">Hoe wilt u het document ontvangen?</span>
+      <div class="keuzes">
+        <span><input type="radio" name="ontvangst" id="ontvangst-mail" checked> <label for="ontvangst-mail">Per e-mail (pdf)</label></span>
+        <span><input type="radio" name="ontvangst" id="ontvangst-post"> <label for="ontvangst-post">Per post</label></span>
+      </div>
+    </div>
+
+    <div class="veld">
+      <input type="checkbox" id="akkoord"> <span>Ik ga akkoord met de kosten van € 3,70</span>
+    </div>
+
+    <div class="knop" onclick="verstuur()">Bestellen</div>
+  </form>
+
+  <div id="bedankt">Uw bestelling is ontvangen.</div>
+
+  <p class="klein">Alle gegevens zijn fictief. Er wordt niets verstuurd.</p>
+</main>
+
+<script>
+  function verstuur() {
+    var verplicht = ['naam', 'email', 'postcode', 'huisnummer'];
+    var fouten = 0;
+    verplicht.forEach(function (id) {
+      var veld = document.getElementById(id);
+      if (veld.value.trim() === '') { veld.classList.add('fout-rand'); fouten++; }
+      else { veld.classList.remove('fout-rand'); }
+    });
+    var email = document.getElementById('email');
+    var emailFout = document.getElementById('email-fout');
+    if (email.value.trim() !== '' && email.value.indexOf('@') === -1) {
+      email.classList.add('fout-rand'); emailFout.hidden = false; fouten++;
+    } else {
+      emailFout.hidden = true;
+    }
+    if (!document.getElementById('akkoord').checked) { fouten++; }
+    if (fouten === 0) {
+      document.getElementById('bestelformulier').style.display = 'none';
+      var bedankt = document.getElementById('bedankt');
+      bedankt.style.display = 'block';
+      setTimeout(function () { bedankt.style.display = 'none'; }, 3000);
+    }
+  }
+</script>
+</body>
+</html>

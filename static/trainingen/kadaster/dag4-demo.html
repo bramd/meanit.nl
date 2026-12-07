@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo’s dag 4: formulieren, ARIA en dynamisch gedrag</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.5 system-ui, sans-serif; color: #1c2b33; background: #fff; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px; }
+  h2 { margin-top: 48px; border-top: 2px solid #123a4f; padding-top: 16px; }
+  .paar { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 700px) { .paar { grid-template-columns: 1fr; } }
+  .vak { border: 1px solid #c5d3da; border-radius: 6px; padding: 16px 20px; }
+  .vak h3 { margin-top: 0; font-size: 18px; }
+  label, .vraag { display: block; font-weight: 600; margin: 8px 0 4px; }
+  .keuze { font-weight: 400; display: block; margin: 4px 0; }
+  input[type="text"] { width: 100%; max-width: 320px; padding: 8px; border: 1px solid #7b8d96; border-radius: 4px; font: inherit; }
+  .rood { border: 2px solid #b3261e !important; }
+  .fouttekst { color: #b3261e; font-weight: 600; margin: 4px 0; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { font-weight: 600; padding: 0; margin: 8px 0 4px; }
+  .knop, button { display: inline-block; background: #eef2f4; color: #123a4f; border: 1px solid #7b8d96; padding: 8px 16px; border-radius: 4px; cursor: pointer; font: inherit; }
+  .paneel { border-left: 4px solid #123a4f; padding: 4px 12px; margin-top: 8px; }
+  .teller { font-weight: 600; margin: 8px 0; }
+  dialog { border: 0; border-radius: 6px; padding: 24px; max-width: 440px; }
+  dialog::backdrop { background: #0009; }
+  :focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+  .klein { color: #4a5b65; font-size: 15px; }
+  .terug-balk { margin: 0; padding: 8px 16px; background: #eef2f4; }
+  .terug-balk a { color: #0b4f8a; }
+</style>
+</head>
+<body>
+<p class="terug-balk"><a href="https://meanit.nl/trainingen/kadaster/">Terug naar het overzicht</a></p>
+<main>
+  <h1>Demo’s dag 4</h1>
+  <p>Telkens dezelfde situatie twee of drie keer: eerst niet goed, daarna goed. Bekijk ze in de accessibility tree (F12, Elements, Accessibility) en luister met een schermlezer.</p>
+  <ul>
+    <li><a href="#groepen">Groepen: fieldset en legend</a></li>
+    <li><a href="#fout">Een foutmelding koppelen</a></li>
+    <li><a href="#uitklapper">Een uitklapper</a></li>
+    <li><a href="#status">Statusberichten</a></li>
+    <li><a href="#dialoog">Een dialoogvenster met naam en beschrijving</a></li>
+  </ul>
+
+  <h2 id="groepen">Groepen: fieldset en legend</h2>
+  <div class="paar">
+    <div class="vak slecht">
+      <h3>Niet goed: de vraag is losse tekst</h3>
+      <span class="vraag">Hoe wilt u het bericht ontvangen?</span>
+      <label class="keuze"><input type="radio" name="ontvangst-a"> Per post</label>
+      <label class="keuze"><input type="radio" name="ontvangst-a"> Per e-mail</label>
+    </div>
+    <div class="vak goed">
+      <h3>Goed: fieldset met legend</h3>
+      <fieldset>
+        <legend>Hoe wilt u het bericht ontvangen?</legend>
+        <label class="keuze"><input type="radio" name="ontvangst-b"> Per post</label>
+        <label class="keuze"><input type="radio" name="ontvangst-b"> Per e-mail</label>
+      </fieldset>
+    </div>
+  </div>
+  <p class="klein">In de accessibility tree: links geen groep, rechts een group met de legend als naam. De legend moet het eerste element in de fieldset zijn.</p>
+
+  <h2 id="fout">Een foutmelding koppelen</h2>
+  <div class="paar">
+    <div class="vak slecht">
+      <h3>Niet goed: alleen rood, melding los</h3>
+      <label for="pc-a">Postcode</label>
+      <input id="pc-a" type="text" class="rood" value="12345">
+      <p class="fouttekst">Postcode klopt niet. Vul een postcode in als 1234 AB.</p>
+    </div>
+    <div class="vak goed">
+      <h3>Goed: aria-invalid en aria-describedby</h3>
+      <label for="pc-b">Postcode</label>
+      <p class="fouttekst" id="pc-b-fout">Fout: postcode klopt niet. Vul een postcode in als 1234 AB.</p>
+      <input id="pc-b" type="text" class="rood" value="12345" aria-invalid="true" aria-describedby="pc-b-fout pc-b-hint">
+      <p class="klein" id="pc-b-hint">Bijvoorbeeld 7311 KZ</p>
+    </div>
+  </div>
+  <p class="klein">In de accessibility tree: rechts staat het veld op invalid en staan de foutmelding en de hint bij Description.</p>
+
+  <h2 id="uitklapper">Een uitklapper</h2>
+  <div class="paar">
+    <div class="vak slecht">
+      <h3>Niet goed: div met klik-handler</h3>
+      <div class="knop" onclick="this.nextElementSibling.hidden = !this.nextElementSibling.hidden">Filters</div>
+      <div class="paneel" hidden><label class="keuze"><input type="checkbox"> Alleen Apeldoorn</label></div>
+    </div>
+    <div class="vak goed">
+      <h3>Goed: button met aria-expanded</h3>
+      <button type="button" aria-expanded="false" aria-controls="filters-b" onclick="var open = this.getAttribute('aria-expanded') === 'true'; this.setAttribute('aria-expanded', String(!open)); document.getElementById('filters-b').hidden = open;">Filters</button>
+      <div class="paneel" id="filters-b" hidden><label class="keuze"><input type="checkbox"> Alleen Apeldoorn</label></div>
+    </div>
+  </div>
+  <div class="vak goed" style="margin-top:24px">
+    <h3>Goed: details en summary, zonder script</h3>
+    <details>
+      <summary>Filters</summary>
+      <div class="paneel"><label class="keuze"><input type="checkbox"> Alleen Apeldoorn</label></div>
+    </details>
+  </div>
+  <p class="klein">In de accessibility tree: links rol generic zonder toestand, de andere twee hebben een knoprol en de toestand ingeklapt of uitgeklapt.</p>
+
+  <h2 id="status">Statusberichten</h2>
+  <p><button type="button" onclick="filter()">Filter toepassen</button></p>
+  <div class="paar">
+    <div class="vak slecht">
+      <h3>Niet goed: teller zonder live region</h3>
+      <p class="teller" id="teller-a">12 percelen</p>
+    </div>
+    <div class="vak goed">
+      <h3>Goed: teller met role="status"</h3>
+      <p class="teller" id="teller-b" role="status">12 percelen</p>
+    </div>
+  </div>
+  <p class="klein">Beide tellers veranderen tegelijk. Een schermlezer leest alleen de rechter voor; de focus blijft op de knop.</p>
+
+  <h2 id="dialoog">Een dialoogvenster met naam en beschrijving</h2>
+  <div class="paar">
+    <div class="vak slecht">
+      <h3>Niet goed: dialog zonder naam en beschrijving</h3>
+      <button type="button" onclick="document.getElementById('dlg-a').showModal()">Perceel verwijderen</button>
+    </div>
+    <div class="vak goed">
+      <h3>Goed: aria-labelledby en aria-describedby</h3>
+      <button type="button" onclick="document.getElementById('dlg-b').showModal()">Perceel verwijderen</button>
+    </div>
+  </div>
+  <p class="klein">Beide gebruiken het dialog-element met showModal(). Bij openen hoor je rechts de titel en de uitleg; links alleen “dialoog”.</p>
+
+  <dialog id="dlg-a">
+    <h3>Perceel verwijderen?</h3>
+    <p>Dit kun je niet ongedaan maken.</p>
+    <button type="button" autofocus onclick="this.closest('dialog').close()">Annuleren</button>
+    <button type="button" onclick="this.closest('dialog').close()">Verwijderen</button>
+  </dialog>
+  <dialog id="dlg-b" aria-labelledby="dlg-b-titel" aria-describedby="dlg-b-uitleg">
+    <h3 id="dlg-b-titel">Perceel verwijderen?</h3>
+    <p id="dlg-b-uitleg">Dit kun je niet ongedaan maken.</p>
+    <button type="button" autofocus onclick="this.closest('dialog').close()">Annuleren</button>
+    <button type="button" onclick="this.closest('dialog').close()">Verwijderen</button>
+  </dialog>
+
+  <p class="klein" style="margin-top:48px">Fictieve voorbeelden om mee te oefenen.</p>
+</main>
+<script>
+  var aantal = 12;
+  function filter() {
+    aantal = aantal === 12 ? 5 : 12;
+    var tekst = aantal + ' percelen';
+    document.getElementById('teller-a').textContent = tekst;
+    document.getElementById('teller-b').textContent = tekst;
+  }
+</script>
+</body>
+</html>
